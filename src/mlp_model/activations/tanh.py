@@ -13,4 +13,4 @@ class Tanh(Activation):
     def backward(self, x: np.ndarray, grad_out: np.ndarray) -> np.ndarray:
         tanh = self.forward(x)
 
-        return grad_out * (1.0 - tanh ** 2)
+        return grad_out * (1.0 - tanh**2)

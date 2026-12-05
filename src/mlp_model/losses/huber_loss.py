@@ -2,6 +2,7 @@ import numpy as np
 
 from ..losses.loss import Loss
 
+
 class HuberLoss(Loss):
     def __init__(self, delta: int):
         super().__init__()
@@ -11,9 +12,8 @@ class HuberLoss(Loss):
         abs_error = np.abs(y_pred - y_target)
         quadratic = np.minimum(abs_error, self.delta)
         linear = abs_error - quadratic
-        loss = 0.5 * (quadratic ** 2) + self.delta * linear
+        loss = 0.5 * (quadratic**2) + self.delta * linear
         return float(np.mean(loss))
-
 
     def backward(self, y_pred: np.ndarray, y_target: np.ndarray) -> np.ndarray:
         error = y_pred - y_target

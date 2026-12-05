@@ -1,4 +1,5 @@
 import pathlib
+
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -30,10 +31,7 @@ def _save_or_show(save_path: pathlib.Path | None):
 
 def plot_learning_curve(history: dict, file_name: str | None = None):
     epochs = range(1, len(history["train_loss"]) + 1)
-    modes = [
-        (False, "_loss_lin", "Loss"),
-        (True, "_loss_log", "Loss (log scale)")
-    ]
+    modes = [(False, "_loss_lin", "Loss"), (True, "_loss_log", "Loss (log scale)")]
 
     for log_scale, suffix, ylabel in modes:
         plt.figure(figsize=(9, 5))
@@ -59,9 +57,15 @@ def plot_learning_curve(history: dict, file_name: str | None = None):
         _save_or_show(save_path)
 
 
-def plot_regression_fit(history: dict, model, X_train: np.ndarray, y_train: np.ndarray,
-                        X_test: np.ndarray = None, y_test: np.ndarray = None,
-                        file_name: str | None = None):
+def plot_regression_fit(
+    history: dict,
+    model,
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    X_test: np.ndarray = None,
+    y_test: np.ndarray = None,
+    file_name: str | None = None,
+):
     best_weights = history["weights"][-1]
     for layer, w in zip(model.layers, best_weights):
         layer.weights = w.copy()
@@ -93,8 +97,7 @@ def plot_regression_fit(history: dict, model, X_train: np.ndarray, y_train: np.n
     _save_or_show(save_path)
 
 
-def plot_weights_evolution(history: dict, layer_idx: int = 0, max_weights: int = 16,
-                           file_name: str | None = None):
+def plot_weights_evolution(history: dict, layer_idx: int = 0, max_weights: int = 16, file_name: str | None = None):
     weights_history = history["weights"]
 
     layer_weights = np.array([w[layer_idx] for w in weights_history])
@@ -121,7 +124,9 @@ def plot_weights_evolution(history: dict, layer_idx: int = 0, max_weights: int =
     plt.grid(True, linestyle="--", alpha=0.6)
     plt.tight_layout()
 
-    save_path = _resolve_save_path(file_name, suffix=f"_weights_l{layer_idx}", default_ext=".png") if file_name else None
+    save_path = (
+        _resolve_save_path(file_name, suffix=f"_weights_l{layer_idx}", default_ext=".png") if file_name else None
+    )
     _save_or_show(save_path)
 
 
@@ -162,4 +167,5 @@ def print_cv_summary(cv_results: dict, file_name: str | None = None, print_to_co
         save_path = _resolve_save_path(file_name, suffix="_cv_summary", default_ext=".txt")
         save_path.write_text(summary_text, encoding="utf-8")
 
-print(_resolve_save_path(file_name="helo",suffix="_helo", default_ext=".png" ))
+
+print(_resolve_save_path(file_name="helo", suffix="_helo", default_ext=".png"))

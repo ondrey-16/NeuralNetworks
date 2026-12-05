@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 import numpy as np
 
 
-class Loss(ABC) :
+class Loss(ABC):
     def __init__(self):
         super().__init__()
 

@@ -1,4 +1,5 @@
 import numpy as np
+
 from ..losses.loss import Loss
 
 
@@ -8,7 +9,7 @@ class BCELoss(Loss):
 
     def forward(self, y_pred: np.ndarray, y_target: np.ndarray) -> np.ndarray:
         y_pred = np.clip(y_pred, 1e-12, 1 - 1e-12)
-        
+
         return -np.mean(y_target * np.log(y_pred) + (1 - y_target) * np.log(1 - y_pred))
 
     def backward(self, y_pred: np.ndarray, y_target: np.ndarray) -> np.ndarray:

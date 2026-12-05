@@ -5,7 +5,7 @@ import numpy as np
 from ..initialize_weights.weights_initializer import WeightsInitializer
 
 
-class Layer(ABC) :
+class Layer(ABC):
     def __init__(self, input_size=32, output_size=32, if_bias=True):
         super().__init__()
         self.input_size = input_size

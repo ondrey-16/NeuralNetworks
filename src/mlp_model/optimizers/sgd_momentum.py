@@ -15,11 +15,11 @@ class SGDMomentumOptimizer(Optimizer):
     def step(self):
         i = 0
         for layer in self.model.layers:
-            self.m_weights[i] = (self.momentum * self.m_weights[i] + layer.grad_weights)
-            self.m_biases[i] = (self.momentum * self.m_biases[i] + layer.grad_biases)
+            self.m_weights[i] = self.momentum * self.m_weights[i] + layer.grad_weights
+            self.m_biases[i] = self.momentum * self.m_biases[i] + layer.grad_biases
 
-            layer.weights -= (self.lr * self.m_weights[i])
-            layer.biases -= (self.lr * self.m_biases[i])
+            layer.weights -= self.lr * self.m_weights[i]
+            layer.biases -= self.lr * self.m_biases[i]
 
             i += 1
 

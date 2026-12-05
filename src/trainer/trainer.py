@@ -7,14 +7,15 @@ from sklearn.metrics import accuracy_score, f1_score, mean_absolute_error, mean_
 from sklearn.model_selection import KFold, StratifiedKFold
 from sklearn.utils.multiclass import type_of_target
 
-from mlp_model.losses.loss import Loss
-from mlp_model.mlp import MLP
-from mlp_model.optimizers.optimizer import Optimizer
+from src.mlp_model.losses.loss import Loss
+from src.mlp_model.mlp import MLP
+from src.mlp_model.optimizers.optimizer import Optimizer
 
 
 class MLPTrainer:
-    def __init__(self, model: MLP, optimizer: Optimizer, loss: Loss, epochs=100,
-                 batch_size=32, shuffle=True, random_state=42):
+    def __init__(
+        self, model: MLP, optimizer: Optimizer, loss: Loss, epochs=100, batch_size=32, shuffle=True, random_state=42
+    ):
         self.model = model
         self.optimizer = optimizer
         self.loss = loss
@@ -36,8 +37,14 @@ class MLPTrainer:
 
         return loss, metrics
 
-    def fit(self, X_train: np.ndarray, y_train: np.ndarray,
-            X_val: np.ndarray = None, y_val: np.ndarray = None, file_name:str="") -> dict:
+    def fit(
+        self,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        X_val: np.ndarray = None,
+        y_val: np.ndarray = None,
+        file_name: str = "",
+    ) -> dict:
         X_train = np.asarray(X_train)
         y_train = np.asarray(y_train)
 
@@ -61,7 +68,7 @@ class MLPTrainer:
             epoch_grad_norms = []
 
             for start in range(0, n_samples, self.batch_size):
-                batch_idx = indices[start:start + self.batch_size]
+                batch_idx = indices[start : start + self.batch_size]
 
                 X_batch = X_train[batch_idx]
                 y_batch = y_train[batch_idx]
@@ -94,8 +101,7 @@ class MLPTrainer:
             self.history["weights"].append(self._get_weights())
         if file_name != "":
             file_path = pathlib.Path(__file__).parent.parent.parent.resolve()
-            file_path = file_path.joinpath("history_data", file_name).with_suffix(
-                ".pkl")
+            file_path = file_path.joinpath("history_data", file_name).with_suffix(".pkl")
             file_path.parent.mkdir(parents=True, exist_ok=True)
             with open(file_path, "wb") as f:
                 pickle.dump(self.history, f)
@@ -123,26 +129,28 @@ class MLPTrainer:
             optimizer = self.optimizer.clone(model)
 
             fold_trainer = MLPTrainer(
-                model, optimizer, copy.deepcopy(self.loss), self.epochs,
-                self.batch_size, self.shuffle, self.random_state
+                model,
+                optimizer,
+                copy.deepcopy(self.loss),
+                self.epochs,
+                self.batch_size,
+                self.shuffle,
+                self.random_state,
             )
 
-            history = fold_trainer.fit(
-                X[train_idx], y[train_idx],
-                X[val_idx], y[val_idx]
-            )
+            history = fold_trainer.fit(X[train_idx], y[train_idx], X[val_idx], y[val_idx])
 
-            fold_results.append({
-                "fold": fold,
-                "val_loss": history["val_loss"][-1],
-                "val_metrics": history["val_metrics"][-1],
-                "history": history
-            })
+            fold_results.append(
+                {
+                    "fold": fold,
+                    "val_loss": history["val_loss"][-1],
+                    "val_metrics": history["val_metrics"][-1],
+                    "history": history,
+                }
+            )
             fold += 1
 
-        losses = np.array([
-            result["val_loss"] for result in fold_results
-        ])
+        losses = np.array([result["val_loss"] for result in fold_results])
 
         metrics_names = fold_results[0]["val_metrics"].keys()
 
@@ -160,7 +168,7 @@ class MLPTrainer:
             "mean_loss": float(np.mean(losses)),
             "std_loss": float(np.std(losses)),
             "mean_metrics": mean_metrics,
-            "std_metrics": std_metrics
+            "std_metrics": std_metrics,
         }
 
     def _init_history(self):
@@ -171,18 +179,14 @@ class MLPTrainer:
             "val_metrics": [],
             "batch_loss": [],
             "weights": [],
-            "grad_norms": []
+            "grad_norms": [],
         }
 
     def _get_weights(self):
-        return [
-            layer.weights.copy() for layer in self.model.layers
-        ]
+        return [layer.weights.copy() for layer in self.model.layers]
 
     def _get_gradient_norms(self):
-        return [
-            float(np.linalg.norm(layer.grad_weights)) for layer in self.model.layers
-        ]
+        return [float(np.linalg.norm(layer.grad_weights)) for layer in self.model.layers]
 
     def _get_metrics(self, preds: np.ndarray, y: np.ndarray):
         y_true = np.asarray(y)
@@ -193,7 +197,7 @@ class MLPTrainer:
             return {
                 "r2": float(r2_score(y_true, y_pred)),
                 "mae": float(mean_absolute_error(y_true, y_pred)),
-                "mse": float(mean_squared_error(y_true, y_pred))
+                "mse": float(mean_squared_error(y_true, y_pred)),
             }
 
         if preds.ndim == 2 and preds.shape[1] > 1:
@@ -204,8 +208,6 @@ class MLPTrainer:
         y_flat = y_true.reshape(-1)
         return {
             "accuracy": float(accuracy_score(y_flat, y_pred)),
-            "precision": float(
-                precision_score(y_flat, y_pred, average="macro", zero_division=0)),
-            "f1_score": float(
-                f1_score(y_flat, y_pred, average="macro", zero_division=0))
+            "precision": float(precision_score(y_flat, y_pred, average="macro", zero_division=0)),
+            "f1_score": float(f1_score(y_flat, y_pred, average="macro", zero_division=0)),
         }

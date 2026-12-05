@@ -4,7 +4,7 @@ from ..activations.relu import ReLU
 from ..layers.layer import Layer
 
 
-class Hidden(Layer) :
+class Hidden(Layer):
     def __init__(self, input_size=32, output_size=32, activation=None, if_bias=True):
         super().__init__(input_size, output_size, if_bias)
         self.activation = ReLU() if activation is None else activation
@@ -20,9 +20,7 @@ class Hidden(Layer) :
         return self.activation.forward(y)
 
     def backward(self, grad_out):
-        grad_h = self.activation.backward(
-            self.out_cache, grad_out
-        )
+        grad_h = self.activation.backward(self.out_cache, grad_out)
 
         self.grad_weights = self.in_cache.T @ grad_h
         if self.if_bias:

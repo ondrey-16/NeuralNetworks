@@ -9,7 +9,7 @@ from .layers.layer import Layer
 class MLP:
     def __init__(self, layers: list[Layer]):
         for i in range(len(layers) - 1):
-            if (layers[i].output_size != layers[i + 1].input_size):
+            if layers[i].output_size != layers[i + 1].input_size:
                 raise ValueError("Błąd architektury. Niespójność warstw!")
 
         self.layers = layers

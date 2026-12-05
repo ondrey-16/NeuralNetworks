@@ -1,6 +1,8 @@
 import argparse
 import os
+
 from PIL import Image
+
 
 def merge_images_horizontally(image_paths, output_path):
     valid_paths = [p for p in image_paths if p is not None]
@@ -25,8 +27,7 @@ def merge_images_horizontally(image_paths, output_path):
     total_width = sum(img.width for img in resized_images)
 
     combined_image = Image.new(
-        "RGBA" if any(img.mode == "RGBA" for img in resized_images) else "RGB",
-        (total_width, base_height)
+        "RGBA" if any(img.mode == "RGBA" for img in resized_images) else "RGB", (total_width, base_height)
     )
 
     x_offset = 0
@@ -38,10 +39,9 @@ def merge_images_horizontally(image_paths, output_path):
     combined_image.save(output_path)
     print(f"Sukces! Połączony obraz zapisano jako: {output_path}")
 
+
 def main():
-    parser = argparse.ArgumentParser(
-        description="Łączy obrazy w poziomie od lewej do prawej."
-    )
+    parser = argparse.ArgumentParser(description="Łączy obrazy w poziomie od lewej do prawej.")
     parser.add_argument("img1", help="Ścieżka do pierwszego obrazu")
     parser.add_argument("img2", help="Ścieżka do drugiego obrazu")
     parser.add_argument("img3", help="Ścieżka do trzeciego obrazu")
@@ -52,6 +52,7 @@ def main():
 
     image_paths = [args.img1, args.img2, args.img3, args.img4]
     merge_images_horizontally(image_paths, args.output)
+
 
 if __name__ == "__main__":
     main()

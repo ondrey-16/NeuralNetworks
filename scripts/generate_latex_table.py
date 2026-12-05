@@ -7,26 +7,26 @@ def parse_file(file_path):
     with open(file_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    fold_pattern = re.compile(
-        r"Fold\s*(\d+):\s*loss\s*=\s*([\d.]+)\s*\|\s*metrics\s*(\{.*?\})"
-    )
+    fold_pattern = re.compile(r"Fold\s*(\d+):\s*loss\s*=\s*([\d.]+)\s*\|\s*metrics\s*(\{.*?\})")
     folds = []
     for match in fold_pattern.finditer(content):
         fold_idx = int(match.group(1))
         loss = float(match.group(2))
         metrics = ast.literal_eval(match.group(3))
-        folds.append({
-            "fold": fold_idx,
-            "loss": loss,
-            "mse": float(metrics.get("mse", 0.0)),
-            "mae": float(metrics.get("mae", 0.0)),
-            "r2": float(metrics.get("r2", 0.0))
-        })
+        folds.append(
+            {
+                "fold": fold_idx,
+                "loss": loss,
+                "mse": float(metrics.get("mse", 0.0)),
+                "mae": float(metrics.get("mae", 0.0)),
+                "r2": float(metrics.get("r2", 0.0)),
+            }
+        )
 
     summary_patterns = {
         "mse": r"MSE:\s*([\d.]+)\s*\(std:\s*([\d.]+)\)",
         "mae": r"MAE:\s*([\d.]+)\s*\(std:\s*([\d.]+)\)",
-        "r2": r"R2:\s*([\d.]+)\s*\(std:\s*([\d.]+)\)"
+        "r2": r"R2:\s*([\d.]+)\s*\(std:\s*([\d.]+)\)",
     }
     summary = {}
     for key, pattern in summary_patterns.items():
@@ -74,14 +74,12 @@ def generate_latex_table(folds, summary, description, label):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("file", help="Ścieżka do pliku txt")
-    parser.add_argument("desc",
-                        help="Dokończenie opisu po 'Wyniki 5-krotnej walidacji krzyżowej dla '")
+    parser.add_argument("desc", help="Dokończenie opisu po 'Wyniki 5-krotnej walidacji krzyżowej dla '")
     parser.add_argument("--label", "-l", default="tab:cv_folds", help="Etykieta tabeli")
     args = parser.parse_args()
 
     folds, summary = parse_file(args.file)
-    latex_output = generate_latex_table(folds, summary, description=args.desc,
-                                        label=args.label)
+    latex_output = generate_latex_table(folds, summary, description=args.desc, label=args.label)
     print(latex_output)
 
 

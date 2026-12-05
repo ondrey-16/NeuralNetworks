@@ -221,6 +221,6 @@ __marimo__/
 
 .vscode
 
-src/data
+data/
 history_data/
 visualize_plot/

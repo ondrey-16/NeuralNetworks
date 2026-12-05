@@ -1,4 +1,5 @@
 import numpy as np
+
 from ..activations.activation import Activation
 
 
@@ -15,5 +16,5 @@ class Softmax(Activation):
     def backward(self, x: np.ndarray, grad_out: np.ndarray) -> np.ndarray:
         sm = self.forward(x)
         dot = np.sum(grad_out * sm, axis=1, keepdims=True)
-        
+
         return sm * (grad_out - dot)
