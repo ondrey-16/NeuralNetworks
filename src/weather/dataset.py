@@ -15,10 +15,12 @@ def load_csv(filename):
     
     return df.set_index("datetime").sort_index()
 
+
 temperature = load_csv("temperature_train.csv") - 273.15
 humidity = load_csv("humidity_train.csv")
 pressure = load_csv("pressure_train.csv")
 wind = load_csv("wind_speed_train.csv")
+
 
 def build_dataset(cities=None):
     if cities is None:
@@ -67,11 +69,8 @@ def daily_aggregate(city):
     counts = hourly.resample("D").count()
 
     daily.loc[counts["temp"] < 24, "temp_mean"] = np.nan
-
     daily.loc[counts["humidity"] < 24, "humidity_mean"] = np.nan
-
     daily.loc[counts["pressure"] < 24, "pressure_mean"] = np.nan
-
     daily.loc[counts["wind"] < 24, ["wind_mean", "wind_max"]] = np.nan
 
     daily["strong_wind"] = ((daily["wind_max"] >= 6).astype(float)
@@ -104,7 +103,6 @@ def create_time_windows(df):
 
         if pd.isna(target["temp_mean"]):
             continue
-
         if pd.isna(target["strong_wind"]):
             continue
 
